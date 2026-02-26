@@ -25,7 +25,7 @@ API REST serverless para gestión de tareas personales, construida con Node.js 1
 
 ```bash
 # Clonar el repositorio
-git clone <url-del-repositorio>
+git clone https://github.com/luisjalmeidad/task-api
 cd task-api
 
 # Instalar dependencias
