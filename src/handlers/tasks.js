@@ -98,7 +98,6 @@ module.exports.remove = async (event) => {
 module.exports.importFromApi = async (event) => {
   try {
     const { userId } = authenticate(event);
-    console.log(userId);
     const result = await taskService.importFromExternal(userId);
     log('info', {
       endpoint: 'POST /tasks/import',

@@ -25,8 +25,6 @@ function login(username, password) {
     expiresIn: process.env.JWT_EXPIRES_IN || '1h',
   });
 
-  console.log({ tokenLength: token.length })
-
   return {
     token,
     user: { userId: payload.userId, username: payload.username },

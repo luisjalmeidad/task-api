@@ -126,7 +126,6 @@ async function importFromExternal(userId) {
     error.statusCode = 502;
     throw error;
   }
-  
 
   // admin mapea a userId: 1 en la API externa
   const filtered = todos.filter((t) => t.userId === 1).slice(0, 5);
@@ -150,13 +149,8 @@ async function importFromExternal(userId) {
     createdAt: new Date().toISOString(),
   }));
 
-  try {
-  insertMany(toInsert)
-  console.log('inserción completada')
-} catch (err) {
-  console.log('error en inserción:', err.message)
-}
-  console.log({ toInsert: toInsert.length, first: toInsert[0] })
+  insertMany(toInsert);
+
   return {
     imported: toInsert.length,
     tasks: toInsert.map(toDTO),

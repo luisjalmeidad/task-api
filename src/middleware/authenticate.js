@@ -13,31 +13,9 @@ function authenticate(event) {
 
   const token = authHeader.split(' ')[1];
 
-  const jwtVersion = require('jsonwebtoken/package.json').version;
-  const jwtPath = require.resolve('jsonwebtoken');
-
-  console.log({
-  tokenLength: token.length,
-  tokenStart: token.substring(0, 20),
-  tokenEnd: token.substring(token.length - 20),
-  tokenParts: token.split('.').length
-})
-
   try {
-    // const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    // console.log({
-    //   decoded,
-    //   keys: Object.keys(decoded),
-    //   userId: decoded.userId,
-    //   raw: JSON.stringify(decoded),
-    // });
-    
-    // return decoded;
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
-const plain = { userId: decoded.userId, username: decoded.username }
-console.log({ decoded, plain })
-return plain
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    return decoded;
   } catch (err) {
     const error = new Error('Token inválido o expirado');
     error.statusCode = 401;
