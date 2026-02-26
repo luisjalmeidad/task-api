@@ -23,8 +23,10 @@ module.exports.getAll = async (event) => {
     });
     return response(200, tasks);
   } catch (err) {
+    const statusCode = err.statusCode || 500;
+    const message = statusCode === 500 ? 'Error interno del servidor' : err.message;
     log('error', { endpoint: 'GET /tasks', error: err.message });
-    return response(err.statusCode || 500, { error: err.message });
+    return response(statusCode, { error: message });
   }
 };
 
@@ -43,8 +45,10 @@ module.exports.create = async (event) => {
     log('info', { endpoint: 'POST /tasks', userId, taskId: task.id });
     return response(201, task);
   } catch (err) {
+    const statusCode = err.statusCode || 500;
+    const message = statusCode === 500 ? 'Error interno del servidor' : err.message;
     log('error', { endpoint: 'POST /tasks', error: err.message });
-    return response(err.statusCode || 500, { error: err.message });
+    return response(statusCode, { error: message });
   }
 };
 
@@ -55,6 +59,14 @@ module.exports.update = async (event) => {
     const taskId = event.pathParameters && event.pathParameters.id;
     if (!taskId)
       return response(400, { error: 'ID de tarea requerido' });
+
+    // Validar formato UUID
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(taskId))
+      return response(400, {
+        error: 'El ID de tarea no tiene un formato válido',
+      });
 
     let body;
     try {
@@ -67,11 +79,13 @@ module.exports.update = async (event) => {
     log('info', { endpoint: 'PATCH /tasks/:id', userId, taskId });
     return response(200, task);
   } catch (err) {
+    const statusCode = err.statusCode || 500;
+    const message = statusCode === 500 ? 'Error interno del servidor' : err.message;
     log('error', {
       endpoint: 'PATCH /tasks/:id',
       error: err.message,
     });
-    return response(err.statusCode || 500, { error: err.message });
+    return response(statusCode, { error: message });
   }
 };
 
@@ -83,15 +97,25 @@ module.exports.remove = async (event) => {
     if (!taskId)
       return response(400, { error: 'ID de tarea requerido' });
 
+    // Validar formato UUID
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(taskId))
+      return response(400, {
+        error: 'El ID de tarea no tiene un formato válido',
+      });
+
     const result = taskService.remove(taskId, userId);
     log('info', { endpoint: 'DELETE /tasks/:id', userId, taskId });
     return response(200, result);
   } catch (err) {
+    const statusCode = err.statusCode || 500;
+    const message = statusCode === 500 ? 'Error interno del servidor' : err.message;
     log('error', {
       endpoint: 'DELETE /tasks/:id',
       error: err.message,
     });
-    return response(err.statusCode || 500, { error: err.message });
+    return response(statusCode, { error: message });
   }
 };
 
@@ -107,10 +131,12 @@ module.exports.importFromApi = async (event) => {
     });
     return response(200, result);
   } catch (err) {
+    const statusCode = err.statusCode || 500;
+    const message = statusCode === 500 ? 'Error interno del servidor' : err.message;
     log('error', {
       endpoint: 'POST /tasks/import',
       error: err.message,
     });
-    return response(err.statusCode || 500, { error: err.message });
+    return response(statusCode, { error: message });
   }
 };

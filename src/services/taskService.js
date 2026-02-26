@@ -65,12 +65,22 @@ function update(taskId, userId, fields) {
 
   for (const field of allowedFields) {
     if (fields[field] !== undefined) {
+      if (
+        field === 'title' &&
+        (!fields[field] || fields[field].trim() === '')
+      ) {
+        const error = new Error('El campo title no puede estar vacío');
+        error.statusCode = 400;
+        throw error;
+      }
       updates[field] =
         field === 'completed'
           ? fields[field]
             ? 1
             : 0
-          : fields[field];
+          : field === 'title'
+            ? fields[field].trim()
+            : fields[field];
     }
   }
 
@@ -141,14 +151,32 @@ async function importFromExternal(userId) {
     }
   });
 
-  const toInsert = filtered.map((t) => ({
-    id: uuidv4(),
-    title: t.title,
-    description: '',
-    completed: t.completed ? 1 : 0,
-    userId,
-    createdAt: new Date().toISOString(),
-  }));
+  // Obtener títulos existentes del usuario para evitar duplicados
+  const existingTitles = new Set(
+    db
+      .prepare('SELECT title FROM tasks WHERE userId = ?')
+      .all(userId)
+      .map((r) => r.title),
+  );
+
+  const toInsert = filtered
+    .filter((t) => !existingTitles.has(t.title))
+    .map((t) => ({
+      id: uuidv4(),
+      title: t.title,
+      description: '',
+      completed: t.completed ? 1 : 0,
+      userId,
+      createdAt: new Date().toISOString(),
+    }));
+
+  if (toInsert.length === 0) {
+    return {
+      imported: 0,
+      tasks: [],
+      message: 'Todas las tareas ya fueron importadas anteriormente',
+    };
+  }
 
   try {
   insertMany(toInsert)
