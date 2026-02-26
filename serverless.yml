@@ -1,0 +1,65 @@
+service: task-api
+
+frameworkVersion: '3'
+
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  environment:
+    JWT_SECRET: ${env:JWT_SECRET}
+    JWT_EXPIRES_IN: ${env:JWT_EXPIRES_IN}
+
+plugins:
+  - serverless-offline
+
+functions:
+  login:
+    handler: src/handlers/auth.login
+    events:
+      - http:
+          path: auth/login
+          method: post
+          cors: true
+
+  getTasks:
+    handler: src/handlers/tasks.getAll
+    events:
+      - http:
+          path: tasks
+          method: get
+          cors: true
+
+  createTask:
+    handler: src/handlers/tasks.create
+    events:
+      - http:
+          path: tasks
+          method: post
+          cors: true
+
+  importTasks:
+    handler: src/handlers/tasks.importFromApi
+    events:
+      - http:
+          path: tasks/import
+          method: post
+          cors: true
+
+  updateTask:
+    handler: src/handlers/tasks.update
+    events:
+      - http:
+          path: tasks/{id}
+          method: patch
+          cors: true
+
+  deleteTask:
+    handler: src/handlers/tasks.remove
+    events:
+      - http:
+          path: tasks/{id}
+          method: delete
+          cors: true
